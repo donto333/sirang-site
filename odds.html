@@ -32,7 +32,7 @@ html[data-lang=ko] [lang=en],html[data-lang=en] [lang=ko]{display:none!important
 .lang{border:1px solid var(--line);background:rgba(15,10,38,.5);color:var(--star);border-radius:999px;padding:5px 14px;font:500 13px var(--body);cursor:pointer}
 .btn{display:inline-flex;align-items:center;gap:12px;padding:16px 30px;border-radius:12px;font:800 18px var(--body);text-decoration:none;color:#271600;
 background:linear-gradient(180deg,#ffe49a 0%,#e8b954 55%,#c98d28 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 0 1px #8a5c14,0 10px 30px rgba(232,185,84,.35)}
-.btn:hover{filter:brightness(1.06)}.btn svg{width:22px;height:22px}
+.btn:hover{filter:brightness(1.06)}.btn.soon{cursor:default;filter:saturate(.55) brightness(.92)}.btn.soon:hover{filter:saturate(.55) brightness(.92)}.btn svg{width:22px;height:22px}
 /* 첫 화면 */
 .hero{position:relative;min-height:100svh;display:grid;place-items:end center;padding:120px 20px 9vh;text-align:center;overflow:hidden;isolation:isolate}
 .hero .art{position:absolute;inset:-4% 0 0;background:url(img/keyart.jpg) center 30%/cover;z-index:-2;transform:scale(1.06);animation:settle 2.4s cubic-bezier(.2,.7,.2,1) forwards}
