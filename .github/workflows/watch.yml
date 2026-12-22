@@ -1,0 +1,57 @@
+# 게임 서버가 통째로 꺼졌는지 바깥에서 10분마다 확인한다(2026-12-22).
+# 비밀값: WATCH_URL(확인할 주소), TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID. 비어 있으면 아무 일도 하지 않는다.
+name: Watch
+on:
+  schedule:
+    - cron: "3-59/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: 시험 알림 보내기
+        type: boolean
+        default: true
+permissions:
+  actions: write
+concurrency:
+  group: watch
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 확인하고 알리기
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TEST: ${{ inputs.test }}
+          WATCH_URL: ${{ secrets.WATCH_URL }}
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -z "$WATCH_URL" ] || [ -z "$TOKEN" ] || [ -z "$CHAT" ]; then
+            echo "::notice::비밀값이 아직 없어 확인하지 않았습니다."
+            exit 0
+          fi
+          # 오래 고치지 않은 저장소의 예약 실행이 꺼지지 않게 한다.
+          gh api -X PUT "repos/$REPO/actions/workflows/watch.yml/enable" --silent || true
+          say() {
+            curl -fsS --max-time 15 -o /dev/null "https://api.telegram.org/bot$TOKEN/sendMessage" \
+              --data-urlencode "chat_id=$CHAT" --data-urlencode "text=$1"
+          }
+          up=no
+          for try in 1 2 3; do
+            if curl -fsS --max-time 15 -o /dev/null "$WATCH_URL"; then up=yes; break; fi
+            sleep 30
+          done
+          # 바로 앞에서 몇 번 연달아 실패했는지 센다(실패 = 서버가 꺼져 있었음).
+          failed=$(gh api "repos/$REPO/actions/workflows/watch.yml/runs?status=completed&per_page=100" \
+            --jq '[.workflow_runs[].conclusion] | (map(. == "failure") | index(false)) // length') || failed=0
+          if [ "$up" = yes ]; then
+            if [ "$failed" -gt 0 ]; then say "[정상으로 돌아옴] 주사위 영웅전 서버
+          • 바깥에서 다시 접속돼요."; fi
+            if [ "$TEST" = true ]; then say "[시험] 바깥 확인이 연결됐어요. 지금 서버는 정상이에요."; fi
+            exit 0
+          fi
+          if [ $((failed % 6)) -eq 0 ]; then say "[긴급] 주사위 영웅전 서버
+          • 바깥에서 접속되지 않아요. 서버가 꺼졌을 수 있어요."; fi
+          exit 1
