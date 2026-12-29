@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>무한의 발판 | 빨간 불 피하기 게임</title><meta name="description" content="빨간 불이 켜지는 LED 바닥에서 초록 발판으로 옮겨 다니며 버티는 안드로이드 게임입니다.">
+<meta property="og:title" content="무한의 발판 | 빨간 불 피하기 게임"><meta property="og:description" content="빨간 불이 켜지는 LED 바닥에서 초록 발판으로 옮겨 다니며 버티는 안드로이드 게임입니다."><meta property="og:image" content="https://sirang.info/img/infinite_tiles.jpg">
+<meta name="theme-color" content="#0d1033"><link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--floor:#0d1033;--tile:#1f2a6b;--edge:#3a49a6;--safe:#3dff6e;--stop:#ff3b46;--warn:#ff9f2e;--coin:#ffd23f;--text:#f4f6ff;--soft:#b4bce8;
+--big:"Black Han Sans","Pretendard Variable",sans-serif;--body:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--floor);color:var(--text);font:16px/1.7 var(--body);word-break:keep-all}
+a{color:var(--coin)}img{max-width:100%;display:block}:focus-visible{outline:3px solid var(--coin);outline-offset:3px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;padding:14px 20px;max-width:1120px;margin:0 auto;font-size:15px}
+.bar a{color:var(--soft);text-decoration:none}.bar a:hover{color:var(--text)}.bar .home{margin-right:auto;color:var(--text);font-weight:800}
+h1,h2,h3{font-family:var(--big);font-weight:400;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,4.4vw,44px)}section{padding:clamp(56px,8vw,104px) 20px}.w{max-width:1080px;margin:0 auto}.sub{color:var(--soft);max-width:56ch;margin:12px 0 32px}
+footer{border-top:1px solid var(--tile);padding:32px 20px 48px;color:var(--soft);font-size:13.5px;text-align:center}footer p{max-width:860px;margin:0 auto 10px}footer a{color:var(--soft)}
+
+.hero{background:linear-gradient(180deg,rgba(13,16,51,.25),var(--floor) 96%),url(img/stage.jpg) center 30%/cover;padding:32px 20px 48px;text-align:center}
+.hero .logo{width:min(560px,86vw);margin:0 auto 6px}.hero h1{font-size:clamp(22px,3.4vw,34px)}.hero p{margin:10px auto 0;color:var(--soft);max-width:44ch}
+.state{display:inline-block;margin-top:20px;padding:8px 18px;border-radius:999px;background:var(--coin);color:#3d2400;font-weight:800}
+.board{display:grid;grid-template-columns:repeat(9,1fr);gap:0;width:min(630px,100%);margin:28px auto 0;padding:0;border:0;background:none}
+.board button{all:unset;aspect-ratio:1;background:url(img/t_off.webp) center/100%;cursor:pointer;position:relative}
+.board button:focus-visible{outline:3px solid var(--coin);z-index:1}
+.board .warn{background-image:url(img/t_warn.webp)}.board .red{background-image:url(img/t_red.webp)}.board .green{background-image:url(img/t_green.webp)}
+.board .me::after{content:"";position:absolute;inset:-45% 4% 8%;background:url(img/c_base.webp) center bottom/contain no-repeat;pointer-events:none;z-index:2}
+.say{min-height:1.7em;font-weight:700;color:var(--text)!important}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:32px}.rules div{display:flex;gap:14px;align-items:flex-start}
+.rules img{width:60px;flex:none}.rules b{display:block;font-size:18px}.rules span{color:var(--soft)}
+.pair{display:grid;grid-template-columns:1.3fr 1fr;gap:clamp(20px,4vw,52px);align-items:center}.pair+.pair{margin-top:56px}.pair img{border-radius:14px;border:3px solid var(--edge)}
+.pair h3{font-size:clamp(22px,2.8vw,30px)}.pair p{color:var(--soft);margin:10px 0 0}.flip{grid-template-columns:1fr 1.3fr}.flip img{order:2}
+.kind{display:grid;grid-template-columns:150px 1fr;gap:16px 24px;align-items:center;padding:18px 0;border-top:1px solid var(--tile)}
+.kind h3{font-size:22px}.kind small{display:block;font:14px/1.5 var(--body);color:var(--soft);margin-top:4px}
+.kind ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.kind li{text-align:center;font-weight:700;font-size:15px}
+.kind li img{height:132px;margin:0 auto 6px;object-fit:contain}
+@media(max-width:760px){.rules,.pair,.flip{grid-template-columns:1fr}.flip img{order:0}.kind{grid-template-columns:1fr}.kind li img{height:96px}.kind li{font-size:13.5px}}
+
+@media(max-width:480px){.bar{gap:6px 14px;font-size:14px;padding:14px 16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<nav class="bar" aria-label="메뉴"><a class="home" href="../">시랑AI</a><a href="./">게임 소개</a><a href="odds.html">확률 정보</a><a href="terms.html">이용약관</a><a href="privacy.html">개인정보</a></nav>
+<header class="hero"><img class="logo" src="img/logo.webp" alt="무한의 발판">
+<h1>빨간 불이 켜지기 전에, 초록 발판으로</h1><p>안전한 칸을 눌러 직접 피해 보세요.</p>
+<div class="board" id="b" role="group" aria-label="발판 맛보기"></div><p class="say" id="say" aria-live="polite">주황 칸은 곧 빨개져요</p>
+<span class="state">비공개 테스트 중 · Android</span></header>
+<section><div class="w"><h2>색과 기호로 알려 줘요</h2><div class="rules">
+<div><img src="img/t_warn.webp" alt=""><p style="margin:0"><b>주황 느낌표</b><span>곧 빨간 불이 들어와요. 지금 움직이세요.</span></p></div>
+<div><img src="img/t_red.webp" alt=""><p style="margin:0"><b>빨간 X</b><span>밟고 있으면 탈락이에요.</span></p></div>
+<div><img src="img/t_green.webp" alt=""><p style="margin:0"><b>초록 동그라미</b><span>빨개지지 않는 안전한 자리예요. 밟으면 점수를 얻어요.</span></p></div></div></div></section>
+<section style="background:#121743"><div class="w">
+<div class="pair"><img src="img/s_play.jpg" alt="테두리가 모두 빨개진 게임 화면" loading="lazy"><div><h3>버틸수록 빨라져요</h3><p>줄무늬, 체크무늬, 밀려오는 벽까지 빨간 불의 모양이 계속 바뀌어요. 속도가 오르면 코인 배율도 최대 4배까지 올라가요.</p></div></div>
+<div class="pair flip"><img src="img/s_battle.jpg" alt="여덟 명이 함께 뛰는 게임 화면" loading="lazy"><div><h3>같은 바닥, 여덟 명</h3><p>8인 대전에서는 오늘 같은 바닥을 뛴 다른 사람의 기록과 겨뤄요. 사람이 모자라면 컴퓨터 선수가 채워요. 둘이 힘을 합치는 팀전과 보스 이벤트도 있어요.</p></div></div>
+</div></section>
+<section><div class="w"><h2>캐릭터 16명</h2><p class="sub">네온으로 시작해서, 게임에서 모은 코인으로 하나씩 만나요.</p><div class="kind"><h3>기본형<small>코인을 모으기 좋아요</small></h3><ul><li><img src="img/c_base.webp" alt="" loading="lazy">네온</li><li><img src="img/c_sparkle.webp" alt="" loading="lazy">스파클</li><li><img src="img/c_goldie.webp" alt="" loading="lazy">골디</li></ul></div><div class="kind"><h3>스피드형<small>빠르게 달려요</small></h3><ul><li><img src="img/c_speed.webp" alt="" loading="lazy">마초</li><li><img src="img/c_mulan.webp" alt="" loading="lazy">화목란</li><li><img src="img/c_wukong.webp" alt="" loading="lazy">손오공</li></ul></div><div class="kind"><h3>점프형<small>높이, 멀리 뛰어요</small></h3><ul><li><img src="img/c_jumper.webp" alt="" loading="lazy">라이트 형제</li><li><img src="img/c_earhart.webp" alt="" loading="lazy">아멜리아 에어하트</li><li><img src="img/c_tengu.webp" alt="" loading="lazy">텐구</li></ul></div><div class="kind"><h3>순간이동형<small>한순간에 자리를 옮겨요</small></h3><ul><li><img src="img/c_teleport.webp" alt="" loading="lazy">해리 후디니</li><li><img src="img/c_gumiho.webp" alt="" loading="lazy">구미호</li><li><img src="img/c_dokkaebi.webp" alt="" loading="lazy">도깨비</li></ul></div><div class="kind"><h3>방어막형<small>빨간 불을 한 번 버텨요</small></h3><ul><li><img src="img/c_shield.webp" alt="" loading="lazy">레오니다스</li><li><img src="img/c_athena.webp" alt="" loading="lazy">아테나</li><li><img src="img/c_yisunsin.webp" alt="" loading="lazy">이순신</li><li><img src="img/c_sejong.webp" alt="" loading="lazy">세종대왕</li></ul></div></div></section>
+<script>
+(function(){var N=9,R=5,b=document.getElementById('b'),say=document.getElementById('say'),me=22,safe=[],hit=[],n=0,out=false,t=[];
+for(var i=0;i<N*R;i++){var c=document.createElement('button');c.type='button';c.dataset.i=i;t.push(c);b.appendChild(c)}
+function draw(k){t.forEach(function(c,i){var g=safe.indexOf(i)>=0,h=hit.indexOf(i)>=0;c.className=(g?'green':h?k:'')+(i===me?' me':'');
+c.setAttribute('aria-label',(Math.floor(i/N)+1)+'줄 '+(i%N+1)+'칸, '+(g?'안전한 초록 발판':h?(k==='red'?'빨간 불':'곧 빨간 불'):'빈 칸')+(i===me?', 내 자리':''))})}
+b.addEventListener('click',function(e){var i=e.target.dataset&&e.target.dataset.i;if(i===undefined)return;if(out){out=false;n=0}me=+i;draw(phase)});
+var phase='warn';function wave(){if(out){return setTimeout(wave,400)}phase='warn';var g=Math.floor(Math.random()*N*R),p=Math.floor(Math.random()*3);safe=[g];
+hit=t.map(function(_,i){return i}).filter(function(i){var r=Math.floor(i/N),c=i%N;return i!==g&&(p===0?r%2===0:p===1?(r+c)%2===0:c<5)});draw('warn');
+setTimeout(function(){phase='red';draw('red');if(hit.indexOf(me)>=0){out=true;say.textContent=n+'번 피했어요. 아무 칸이나 누르면 다시 해요'}else{n++;say.textContent=n+'번 피했어요'}
+setTimeout(function(){if(!out){hit=[];draw('')}setTimeout(wave,700)},900)},1900)}
+draw('');if(matchMedia('(prefers-reduced-motion:reduce)').matches){safe=[24];hit=[0,1,2,3,4,5,6,7,8,36,37,38,39,40,41,42,43,44];draw('red');say.textContent='빨간 칸을 피해 초록 발판으로 가는 게임이에요'}else setTimeout(wave,900)})();
+</script>
+<footer><p>상호 시랑AI · 대표 이강원 · 사업자등록번호 685-72-00813 · 통신판매업 신고 제2026-전남광양-0287호(광양시청)<br>주소 전남광주통합특별시 광양시 광양읍 용강1길 12, 202-2203 · 전화 010-4113-1324 · 이메일 diceheroes@sirang.info</p><p>© 2026 시랑AI</p></footer>
